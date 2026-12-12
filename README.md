@@ -54,7 +54,7 @@ npm run preview
 
 Pushing `main` runs `.github/workflows/deploy.yml`. The build sets `VITE_BASE_PATH` to `/<repository-name>/`, so the live site is https://debessay.github.io/amharic-bible/
 
-The workflow enables GitHub Pages on a public repository the first time it runs, with GitHub Actions as the source.
+GitHub Actions cannot create the Pages site. Turn it on once under Settings → Pages → Build and deployment → Source → **GitHub Actions**, then re-run the deploy workflow. After that, every push to `main` publishes `dist/`.
 
 To preview that subpath locally:
 

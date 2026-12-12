@@ -29,9 +29,6 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          # Create the Pages site (GitHub Actions source) when it does not exist yet.
-          enablement: true
 
       - name: Install
         run: npm ci
