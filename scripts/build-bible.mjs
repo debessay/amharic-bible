@@ -216,11 +216,16 @@ function cleanSera(raw, verse) {
     if (leaked) s = s.slice(leaked[0].length);
   }
   if (s.trim() === "[]") return "";
-  s = s.replace(/\s*\[\]\s*/g, "");
+  s = s.replace(/\s*\[\]\s*/g, " ");
   s = s.replace(/<br\s*\/?>/gi, "\n");
   s = s.replace(/<em>([^<]*)<\/em>/g, "«$1»");
+  // Range markers sometimes sit mid-line (fil><:-2 …) after a broken tag.
+  s = s.replace(/<:-?\d+/g, " ");
+  s = s.replace(/<:/g, "");
   if (/[<>]/.test(s)) s = s.replace(/<\/?[^>]*>/g, "");
-  return s.replace(/[ \t]+$/g, "").replace(/^[ \t]+/g, "");
+  s = s.replace(/^[^<\s]*>\s*/, "");
+  s = s.replace(/\[\]/g, "");
+  return s.replace(/[ \t]{2,}/g, " ").replace(/[ \t]+$/g, "").replace(/^[ \t]+/g, "");
 }
 
 function plainEncoded(s) {
@@ -541,6 +546,7 @@ function build() {
         kjv: kj.encoded || "",
         web: wb.encoded || "",
         ref,
+        seraEnd: seraRangeEnd(item.sera),
         kp: kj.paraAfter ? 1 : 0,
         wp: wb.paraAfter ? 1 : 0,
         poem: wb.poem ? 1 : 0,
@@ -562,14 +568,9 @@ function build() {
     }
     if (counts.some((n) => !n)) fail(`${meta.en} has an empty chapter`);
 
-    // Shared Amharic range labels (a merged paragraph occupying several KJV slots).
-    for (let i = 0; i < verses.length; i++) {
-      const r = verses[i].ref;
-      if (r.vs == null || r.ve == null || r.ve <= r.vs) continue;
-      const prevSame = i > 0 && verses[i - 1].ch === verses[i].ch && sameLabel(verses[i - 1].ref, r);
-      const nextSame = i + 1 < verses.length && verses[i + 1].ch === verses[i].ch && sameLabel(verses[i + 1].ref, r);
-      if (prevSame || nextSame) verses[i].rg = [r.vs, r.ve];
-    }
+    // A merged paragraph occupies several verse slots. Copy its text onto every
+    // slot and keep one range label (14-15) for the whole run.
+    propagateMergedRanges(verses);
 
     built.push({ meta, abbr: seg.abbr, counts, verses });
   }
@@ -612,6 +613,19 @@ function build() {
     assert(search[key].length === VERSE_COUNT, `${key} search index ${search[key].length}`);
   }
 
+  const ranges = {};
+  for (const book of built) {
+    const byChapter = {};
+    for (const row of book.verses) {
+      if (!row.rg) continue;
+      const ch = String(row.ch);
+      const label = `${row.rg[0]}-${row.rg[1]}`;
+      byChapter[ch] = byChapter[ch] || {};
+      byChapter[ch][String(row.vs)] = label;
+    }
+    if (Object.keys(byChapter).length) ranges[book.meta.id] = byChapter;
+  }
+
   const catalog = {
     books: built.map((book) => ({
       id: book.meta.id,
@@ -623,6 +637,7 @@ function build() {
       n: book.counts,
       verses: book.verses.length,
     })),
+    ranges,
     totals: { books: 66, chapters: 1189, verses: VERSE_COUNT },
   };
 
@@ -633,9 +648,15 @@ function build() {
 
   for (const book of built) {
     const chapters = book.counts.map(() => []);
+    const vr = {};
     for (const row of book.verses) {
       const extra = {};
-      if (row.rg) extra.rg = row.rg;
+      if (row.rg) {
+        extra.rg = row.rg;
+        const ch = String(row.ch);
+        vr[ch] = vr[ch] || {};
+        vr[ch][String(row.vs)] = `${row.rg[0]}-${row.rg[1]}`;
+      }
       if (row.kp) extra.kp = 1;
       if (row.wp) extra.wp = 1;
       if (row.poem) extra.poem = 1;
@@ -644,7 +665,9 @@ function build() {
       if (Object.keys(extra).length) packed.push(extra);
       chapters[row.ch - 1].push(packed);
     }
-    fs.writeFileSync(path.join(bookDir, `${book.meta.id}.json`), JSON.stringify({ id: book.meta.id, chapters }));
+    const payload = { id: book.meta.id, chapters };
+    if (Object.keys(vr).length) payload.vr = vr;
+    fs.writeFileSync(path.join(bookDir, `${book.meta.id}.json`), JSON.stringify(payload));
   }
   const catalogJson = JSON.stringify(catalog);
   fs.writeFileSync(path.join(bibleDir, "catalog.json"), catalogJson);
@@ -699,10 +722,54 @@ function build() {
 
   const luk = byId.luk.verses.filter((v) => v.ch === 1 && v.vs <= 4);
   assert(luk.length === 4 && luk.every((v) => v.rg && v.rg[0] === 1 && v.rg[1] === 4), "Luke 1:1-4 range was not grouped");
-  assert(luk[0].am.trim() && !luk[1].am.trim(), "Luke 1 merged text should sit on verse 1");
+  assert(luk.every((v) => v.am === luk[0].am && v.am.trim()), "Luke 1:1-4 Amharic text was not copied to every verse");
+  assert(luk.every((v) => v.sera === luk[0].sera && v.sera.trim()), "Luke 1:1-4 SERA text was not copied to every verse");
+  assert(!/<:|\[\]/.test(luk[0].sera), `Luke 1 SERA artifact ${luk[0].sera.slice(0, 40)}`);
 
   const gen7 = [at("gen", 7, 2), at("gen", 7, 3)];
   assert(gen7.every((v) => v.rg && v.rg[0] === 2 && v.rg[1] === 3), "Genesis 7:2-3 range missing");
+  assert(gen7[0].am === gen7[1].am && gen7[0].am.includes("ንጹሕ"), "Genesis 7:2-3 Amharic text differs");
+  assert(gen7[0].sera === gen7[1].sera && gen7[0].sera.includes("kenSuh"), `Genesis 7 SERA ${gen7[0].sera.slice(0, 40)}`);
+  assert(!/<:|\[\]/.test(gen7[0].sera + gen7[1].sera), "Genesis 7 SERA artifact");
+  assert(plainEncoded(gen7[0].kjv) !== plainEncoded(gen7[1].kjv), "Genesis 7 KJV verses were merged");
+
+  const mrk = [at("mrk", 1, 14), at("mrk", 1, 15)];
+  assert(mrk[0].am === mrk[1].am && mrk[0].am.startsWith("ዮሐንስም"), `Mark 1:14-15 Amharic ${mrk[0].am.slice(0, 24)} / ${mrk[1].am.slice(0, 24)}`);
+  assert(mrk[0].sera === mrk[1].sera && mrk[0].sera.startsWith("yohansm"), `Mark 1:14-15 SERA ${mrk[0].sera.slice(0, 24)}`);
+  assert(mrk.every((v) => v.rg && v.rg[0] === 14 && v.rg[1] === 15), "Mark 1:14-15 range label missing");
+  assert(!mrk.some((v) => /<:|\[\]|ማር\.1:14-15/.test(v.am + v.sera)), "Mark 1 range artifact");
+  assert(plainEncoded(mrk[0].kjv) !== plainEncoded(mrk[1].kjv) && plainEncoded(mrk[0].web) !== plainEncoded(mrk[1].web), "Mark 1 English verses were merged");
+
+  const gen14 = [at("gen", 14, 23), at("gen", 14, 24)];
+  assert(gen14[0].am === gen14[1].am && gen14[0].am.trim() && gen14.every((v) => v.rg[0] === 23 && v.rg[1] === 24), "Genesis 14:23-24 range");
+
+  const act = [at("act", 13, 40), at("act", 13, 41)];
+  assert(act[0].am === act[1].am && act[0].am.includes("እንግዲህ"), "Acts 13:40-41 Amharic was not copied onto the mislabeled line");
+  assert(act[0].sera === act[1].sera && act[0].sera.startsWith("Ingdih"), "Acts 13:40-41 SERA");
+  assert(act.every((v) => v.rg && v.rg[0] === 40 && v.rg[1] === 41), "Acts 13:40-41 range");
+
+  const pe = [at("1pe", 1, 1), at("1pe", 1, 2)];
+  assert(pe[0].am === pe[1].am && pe[0].sera === pe[1].sera && pe[0].sera.startsWith("yeiyesus"), `1 Peter 1:1-2 SERA ${pe[0].sera.slice(0, 40)}`);
+
+  // Two slots are blank in the 1954 source itself (not a merged range):
+  // Jonah 1:17 is the English number for the sentence Amharic files as 2:1,
+  // and John 21:16 has no sentence in the file.
+  const sourceGaps = new Set(["Jon 1:17", "Jhn 21:16"]);
+  const emptyAm = [];
+  let ranged = 0;
+  for (const book of built) {
+    for (const row of book.verses) {
+      if (row.rg) ranged++;
+      if (!row.am.trim()) emptyAm.push(`${book.meta.short} ${row.ch}:${row.vs}`);
+      if (row.sera.includes("<:") || row.sera.includes("[]")) fail(`${book.meta.short} ${row.ch}:${row.vs} SERA artifact ${JSON.stringify(row.sera.slice(0, 80))}`);
+      if (/^\S+\.\d+[:.]\d+/.test(row.am)) fail(`${book.meta.short} ${row.ch}:${row.vs} still has a reference prefix`);
+    }
+  }
+  const unexpected = emptyAm.filter((id) => !sourceGaps.has(id));
+  if (unexpected.length) console.log("Empty Amharic verses:\n" + unexpected.join("\n"));
+  assert(unexpected.length === 0, `${unexpected.length} empty Amharic verses remain outside known source gaps`);
+  assert(emptyAm.length === sourceGaps.size, `expected only source gaps, found ${emptyAm.join(", ")}`);
+  assert(ranged > 1000, `expected merged slots, found ${ranged}`);
 
   assert(byId["3jn"].counts.length === 1 && byId["3jn"].counts[0] === 14, "3 John should have 14 verses");
   assert(byId["2jn"].counts[0] === 13, "2 John should have 13 verses");
@@ -731,6 +798,70 @@ function build() {
   console.log("Ps 23:1 AM:", ps.am);
   console.log("John 3:16 AM:", jn.am.slice(0, 72) + "…");
   console.log("Rev 22:21 WEB:", plainEncoded(rev.web));
+}
+
+function seraRangeEnd(raw) {
+  const s = raw.replace(/^\uFEFF/, "").trimStart();
+  const m = s.match(/^<:(-?\d+)/);
+  if (!m) return null;
+  const n = Math.abs(Number(m[1]));
+  return n > 0 ? n : null;
+}
+
+function combineParts(parts) {
+  const out = [];
+  for (const part of parts) {
+    const text = part.trim();
+    if (!text || out.includes(text)) continue;
+    out.push(text);
+  }
+  return out.join(" ");
+}
+
+function applyRange(verses, startIdx, endIdx, labelStart, labelEnd) {
+  const slice = verses.slice(startIdx, endIdx);
+  const am = combineParts(slice.map((v) => v.am));
+  const sera = combineParts(slice.map((v) => v.sera));
+  for (let k = startIdx; k < endIdx; k++) {
+    if (am) verses[k].am = am;
+    if (sera) verses[k].sera = sera;
+    if (!verses[k].rg) verses[k].rg = [labelStart, labelEnd];
+  }
+}
+
+function rangeCanFill(verses, startIdx, endIdx) {
+  const base = verses[startIdx].rg;
+  for (let k = startIdx + 1; k < endIdx; k++) {
+    if (!verses[k].am.trim()) continue;
+    if (!base || !verses[k].rg || verses[k].rg[0] !== base[0] || verses[k].rg[1] !== base[1]) return false;
+  }
+  return endIdx > startIdx + 1;
+}
+
+function propagateMergedRanges(verses) {
+  let i = 0;
+  while (i < verses.length) {
+    const ref = verses[i].ref;
+    if (ref.vs == null || ref.ve == null || ref.ve <= ref.vs) {
+      i++;
+      continue;
+    }
+    let j = i + 1;
+    while (j < verses.length && verses[j].ch === verses[i].ch && sameLabel(verses[j].ref, ref)) j++;
+    if (j > i + 1) applyRange(verses, i, j, ref.vs, ref.ve);
+    i = j > i ? j : i + 1;
+  }
+
+  for (i = 0; i < verses.length; i++) {
+    const end = verses[i].seraEnd;
+    if (end == null || end <= verses[i].vs) continue;
+    if (verses[i].rg && verses[i].rg[1] !== end) continue;
+    let j = i + 1;
+    while (j < verses.length && verses[j].ch === verses[i].ch && verses[j].vs <= end) j++;
+    if (verses[j - 1].vs !== end) continue;
+    if (!rangeCanFill(verses, i, j)) continue;
+    applyRange(verses, i, j, verses[i].rg ? verses[i].rg[0] : verses[i].vs, end);
+  }
 }
 
 function labelAgrees(ref, ch, vs) {

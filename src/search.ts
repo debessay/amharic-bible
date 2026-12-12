@@ -1,4 +1,4 @@
-import { locate, type TrKey } from "./model";
+import { globalIndex, locate, rangeAt, type TrKey } from "./model";
 
 export type Snippet = { before: string; match: string; after: string };
 export type Hit = { index: number; trs: TrKey[] };
@@ -109,14 +109,24 @@ export async function searchVerses(opts: {
       if (!loc) continue;
       if (opts.testament !== "all" && loc.book.t !== opts.testament) continue;
       if (opts.bookId && loc.book.id !== opts.bookId) continue;
-      let hit = byIndex.get(i);
+      let index = i;
+      if (tr === "am" || tr === "sera") {
+        const label = rangeAt(loc.book.id, loc.ch, loc.vs);
+        const dash = label?.indexOf("-") ?? -1;
+        const start = dash > 0 ? Number(label!.slice(0, dash)) : 0;
+        if (start > 0 && start !== loc.vs) {
+          const canon = globalIndex(loc.book.id, loc.ch, start);
+          if (canon >= 0) index = canon;
+        }
+      }
+      let hit = byIndex.get(index);
       if (!hit) {
         total++;
-        hit = { index: i, trs: [] };
-        byIndex.set(i, hit);
+        hit = { index, trs: [] };
+        byIndex.set(index, hit);
         if (hits.length < limit) hits.push(hit);
       }
-      hit.trs.push(tr);
+      if (!hit.trs.includes(tr)) hit.trs.push(tr);
     }
   }
   return { total, hits };

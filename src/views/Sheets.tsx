@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { TR_LABEL, TR_ORDER, blockPlain, type Block, type BookMeta } from "../model";
+import { TR_ORDER, blockPlain, citationRef, verseCopyText, type Block, type BookMeta } from "../model";
 import { HIGHLIGHTS, placeKey, type HighlightName, type Persisted } from "../storage";
 
 export function SettingsSheet({
@@ -113,7 +113,12 @@ export function VerseSheet({
   const dirty = useRef(false);
   const bookmarked = data.bookmarks.some((b) => b.book === book.id && b.ch === chapter && b.v >= block.start && b.v <= block.end);
   const color = data.highlights[key];
-  const label = block.start === block.end ? `${chapter}:${block.start}` : `${chapter}:${block.start}–${block.end}`;
+  const label = citationRef(
+    chapter,
+    block.start,
+    TR_ORDER.filter((tr) => data.tr[tr]),
+    block.rows[0]?.[4],
+  );
 
   useEffect(() => {
     if (!dirty.current) return;
@@ -128,22 +133,20 @@ export function VerseSheet({
     return () => window.clearTimeout(t);
   }, [note, key, patch]);
 
-  const shareText = () => {
-    const lines = [`${book.am} ${label}`, `${book.en} ${label}`];
-    for (const tr of TR_ORDER) {
-      if (!data.tr[tr]) continue;
-      const text = blockPlain(block, tr);
-      if (text) lines.push("", `${TR_LABEL[tr]}`, text);
-    }
-    lines.push("", "መጽሐፍ");
-    return lines.join("\n").trim();
-  };
+  const shareText = () =>
+    verseCopyText(
+      book,
+      chapter,
+      block.start,
+      TR_ORDER.filter((tr) => data.tr[tr]).map((tr) => ({ tr, text: blockPlain(block, tr) })),
+      block.rows[0]?.[4],
+    );
 
   const copy = async () => {
     const text = shareText();
     try {
       await navigator.clipboard.writeText(text);
-      ping("ተቀድቷል");
+      ping("ተቀድቷል · Copied");
     } catch {
       ping("መቅዳት አልተቻለም");
     }
@@ -193,8 +196,8 @@ export function VerseSheet({
           <button type="button" onClick={() => setWriting(true)}>
             ማስታወሻ
           </button>
-          <button type="button" onClick={() => void copy()}>
-            ቅዳ
+          <button type="button" onClick={() => void copy()} aria-label="ቅዳ · Copy" title="ቅዳ · Copy">
+            ቅዳ · Copy
           </button>
           <button type="button" onClick={() => void share()}>
             አጋራ
