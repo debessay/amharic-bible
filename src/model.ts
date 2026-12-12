@@ -16,6 +16,8 @@ export type BookMeta = {
 
 export type Catalog = {
   books: BookMeta[];
+  /** book id → chapter → verse → range label such as "14-15" */
+  ranges?: Record<string, Record<string, Record<string, string>>>;
   totals: { books: number; chapters: number; verses: number };
 };
 
@@ -156,6 +158,50 @@ export function blockPlain(block: Block, tr: TrKey) {
     })
     .filter(Boolean)
     .join("\n");
+}
+
+export function rangeLabelOf(extra?: Extra): string | null {
+  const rg = extra?.rg;
+  if (!rg || rg[1] <= rg[0]) return null;
+  return `${rg[0]}-${rg[1]}`;
+}
+
+export function rangeAt(bookId: string, chapter: number, verse: number): string | null {
+  return catalog.ranges?.[bookId]?.[String(chapter)]?.[String(verse)] ?? null;
+}
+
+/** Range label when an Amharic or SERA translation is on screen; English keeps its own number. */
+export function shownRangeLabel(extra: Extra | undefined, active: TrKey[]): string | null {
+  if (!active.some((t) => t === "am" || t === "sera")) return null;
+  return rangeLabelOf(extra);
+}
+
+export function citationRef(chapter: number, verse: number, translations: TrKey[], extra?: Extra): string {
+  const range = translations.some((t) => t === "am" || t === "sera") ? rangeLabelOf(extra) : null;
+  return `${chapter}:${range ?? verse}`;
+}
+
+export function verseCopyText(
+  book: BookMeta,
+  chapter: number,
+  verse: number,
+  parts: { tr: TrKey; text: string }[],
+  extra?: Extra,
+): string {
+  const ref = citationRef(
+    chapter,
+    verse,
+    parts.map((p) => p.tr),
+    extra,
+  );
+  const lines = [`${book.am} ${ref}`, `${book.en} ${ref}`];
+  for (const part of parts) {
+    const text = part.text.trim();
+    if (!text) continue;
+    lines.push("", TR_LABEL[part.tr], text);
+  }
+  lines.push("", "መጽሐፍ");
+  return lines.join("\n").trim();
 }
 
 export function plainMarked(input: string): string {

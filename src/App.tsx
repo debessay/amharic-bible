@@ -143,7 +143,7 @@ export default function App() {
           ) : (
             <span className="brand geez">መጽሐፍ</span>
           )}
-          <div className="top-title">
+          <div className="top-title" aria-label={route.name === "search" ? "ፈልግ · Search" : undefined}>
             {route.name === "read" && titleBook ? (
               <>
                 <strong className="geez">{titleBook.am}</strong>
@@ -183,13 +183,20 @@ export default function App() {
         {route.name === "read" && <Reader route={route} data={data} patch={patch} go={go} ping={ping} />}
         {route.name === "books" && <Books data={data} go={go} onAbout={() => setAbout(true)} />}
         {route.name === "chapters" && titleBook && <ChapterGrid book={titleBook} go={go} />}
-        {route.name === "search" && <SearchView initialQuery={route.q} data={data} patch={patch} go={go} />}
+        {route.name === "search" && <SearchView initialQuery={route.q} data={data} patch={patch} go={go} ping={ping} />}
         {route.name === "study" && <Study data={data} patch={patch} go={go} onAbout={() => setAbout(true)} />}
       </main>
 
       <nav className="nav">
         {nav.map((item) => (
-          <a key={item.id} href={item.href} className={item.on ? "on" : ""} aria-current={item.on ? "page" : undefined}>
+          <a
+            key={item.id}
+            href={item.href}
+            className={item.on ? "on" : ""}
+            aria-current={item.on ? "page" : undefined}
+            aria-label={item.id === "search" ? "ፈልግ · Search" : undefined}
+            title={item.id === "search" ? "ፈልግ · Search" : undefined}
+          >
             <NavIcon id={item.id} />
             <span className="geez">{item.label}</span>
             <small>{item.sub}</small>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { TR_LABEL, TR_ORDER, catalog, locate, type TrKey } from "../model";
+import { TR_LABEL, TR_ORDER, catalog, citationRef, locate, rangeAt, verseCopyText, type TrKey } from "../model";
 import { highlight, searchVerses, versePlain, type Hit } from "../search";
 import type { Persisted } from "../storage";
 import type { Route } from "../App";
@@ -9,11 +9,13 @@ export function SearchView({
   data,
   patch,
   go,
+  ping,
 }: {
   initialQuery: string;
   data: Persisted;
   patch: (fn: (d: Persisted) => Persisted) => void;
   go: (r: Route) => void;
+  ping: (m: string) => void;
 }) {
   const [q, setQ] = useState(initialQuery);
   const [tr, setTr] = useState<TrKey | "all">("all");
@@ -81,7 +83,7 @@ export function SearchView({
           setQ(e.target.value);
         }}
         placeholder="ቃል · word"
-        aria-label="Search the Bible"
+        aria-label="ፈልግ · Search"
         autoCapitalize="off"
         autoCorrect="off"
       />
@@ -147,14 +149,16 @@ export function SearchView({
         {(result?.hits ?? []).slice(0, shown).map((hit) => {
           const loc = locate(hit.index);
           if (!loc) return null;
+          const label = rangeAt(loc.book.id, loc.ch, loc.vs);
+          const ref = citationRef(loc.ch, loc.vs, hit.trs, label ? { rg: labelPair(label) } : undefined);
           return (
-            <li key={hit.index}>
-              <button type="button" onClick={() => go({ name: "read", book: loc.book.id, ch: loc.ch, v: loc.vs })}>
+            <li key={hit.index} className="hit-row">
+              <button type="button" className="hit-open" onClick={() => go({ name: "read", book: loc.book.id, ch: loc.ch, v: loc.vs })}>
                 <strong className="geez">
-                  {loc.book.am} {loc.ch}:{loc.vs}
+                  {loc.book.am} {ref}
                 </strong>
                 <small>
-                  {loc.book.en} {loc.ch}:{loc.vs}
+                  {loc.book.en} {ref}
                 </small>
                 {(snippets[hit.index] ?? []).map((snip) => (
                   <p key={snip.tr} className={snip.tr === "am" ? "geez" : snip.tr === "sera" ? "sera" : ""}>
@@ -163,6 +167,16 @@ export function SearchView({
                     {snip.after}
                   </p>
                 ))}
+              </button>
+              <button
+                type="button"
+                className="hit-copy"
+                aria-label="ቅዳ · Copy"
+                title="ቅዳ · Copy"
+                onClick={() => void copyHit(hit, ping)}
+              >
+                <span className="geez">ቅዳ</span>
+                <small>Copy</small>
               </button>
             </li>
           );
@@ -179,4 +193,30 @@ export function SearchView({
 
 function foldLen(q: string) {
   return q.replace(/\s+/g, "").length;
+}
+
+function labelPair(label: string): [number, number] | undefined {
+  const dash = label.indexOf("-");
+  if (dash < 1) return undefined;
+  const start = Number(label.slice(0, dash));
+  const end = Number(label.slice(dash + 1));
+  if (!start || !end || end <= start) return undefined;
+  return [start, end];
+}
+
+async function copyHit(hit: Hit, ping: (m: string) => void) {
+  const loc = locate(hit.index);
+  if (!loc) return;
+  const label = rangeAt(loc.book.id, loc.ch, loc.vs);
+  const parts = [];
+  for (const tr of hit.trs) {
+    parts.push({ tr, text: await versePlain(tr, hit.index) });
+  }
+  const text = verseCopyText(loc.book, loc.ch, loc.vs, parts, label ? { rg: labelPair(label) } : undefined);
+  try {
+    await navigator.clipboard.writeText(text);
+    ping("ተቀድቷል · Copied");
+  } catch {
+    ping("መቅዳት አልተቻለም");
+  }
 }

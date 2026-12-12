@@ -7,6 +7,7 @@ import {
   loadBook,
   mergedText,
   neighbor,
+  shownRangeLabel,
   type Block,
   type BookFile,
   type TrKey,
@@ -40,7 +41,6 @@ export function Reader({
 
   const chapter = book ? Math.min(Math.max(1, route.ch), book.n.length) : 1;
   const active = TR_ORDER.filter((k) => data.tr[k]);
-  const merge = data.tr.am || data.tr.sera;
 
   useEffect(() => {
     if (!book) return;
@@ -74,7 +74,7 @@ export function Reader({
   }, [book, chapter, route.v, patch]);
 
   const rows = file?.chapters[chapter - 1] ?? null;
-  const blocks = useMemo(() => (rows ? groupRows(rows, merge) : []), [rows, merge]);
+  const blocks = useMemo(() => (rows ? groupRows(rows, false) : []), [rows]);
 
   useEffect(() => {
     const root = scroller.current;
@@ -258,7 +258,8 @@ function VerseBlock({
   const hl = highlightFor(bookId, chapter, block, data);
   const marked = data.bookmarks.some((b) => b.book === bookId && b.ch === chapter && b.v >= block.start && b.v <= block.end);
   const noted = Array.from({ length: block.end - block.start + 1 }, (_, n) => data.notes[placeKey(bookId, chapter, block.start + n)]).some(Boolean);
-  const label = block.start === block.end ? String(block.start) : `${block.start}–${block.end}`;
+  const range = shownRangeLabel(block.rows[0][4], active);
+  const label = range ?? (block.start === block.end ? String(block.start) : `${block.start}-${block.end}`);
   return (
     <article
       id={`v-${block.start}`}
@@ -276,7 +277,7 @@ function VerseBlock({
       </button>
       <div className={single ? "vbody single" : "vbody"}>
         {active.map((tr) => (
-          <Translation key={tr} tr={tr} block={block} data={data} showLabel={!single} />
+          <Translation key={tr} tr={tr} block={block} data={data} showLabel={!single} range={range} />
         ))}
       </div>
     </article>
@@ -291,7 +292,19 @@ function highlightFor(bookId: string, chapter: number, block: Block, data: Persi
   return undefined;
 }
 
-function Translation({ tr, block, data, showLabel }: { tr: TrKey; block: Block; data: Persisted; showLabel: boolean }) {
+function Translation({
+  tr,
+  block,
+  data,
+  showLabel,
+  range,
+}: {
+  tr: TrKey;
+  block: Block;
+  data: Persisted;
+  showLabel: boolean;
+  range: string | null;
+}) {
   if (tr === "am" || tr === "sera") {
     const idx = tr === "am" ? 0 : 1;
     const text = mergedText(block.rows, idx);
@@ -311,7 +324,7 @@ function Translation({ tr, block, data, showLabel }: { tr: TrKey; block: Block; 
           const para = i > 0 && ((tr === "kjv" && block.rows[i - 1][4]?.kp) || (tr === "web" && block.rows[i - 1][4]?.wp));
           return (
             <p key={i} className={para ? "para" : undefined}>
-              {block.rows.length > 1 && <sup className="mini">{block.start + i}</sup>}
+              {(range || block.rows.length > 1) && <sup className="mini">{block.start + i}</sup>}
               {encoded ? <Marked text={encoded} strongs={data.strongs && tr === "kjv"} redLetter={data.redLetter} /> : <span className="gap-note">—</span>}
               {tr === "kjv" && row[4]?.fn?.length ? (
                 <details className="fn">
