@@ -118,7 +118,7 @@ function Row({
         <small>
           {book?.en} {place.ch}:{place.v}
         </small>
-        {detail && <p>{detail}</p>}
+        {detail && <p translate="no">{detail}</p>}
       </button>
       {onRemove && (
         <button type="button" className="ghost" onClick={onRemove} aria-label="Remove">

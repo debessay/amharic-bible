@@ -265,6 +265,7 @@ function VerseBlock({
       id={`v-${block.start}`}
       data-v={block.start}
       className={`verse${hl ? ` hl-${hl}` : ""}${marked ? " marked" : ""}`}
+      translate="no"
       onClick={() => {
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed) return;
@@ -309,14 +310,14 @@ function Translation({
     const idx = tr === "am" ? 0 : 1;
     const text = mergedText(block.rows, idx);
     return (
-      <div className={`tr ${tr}`}>
+      <div className={`tr ${tr}`} lang={tr === "am" ? "am" : "am-Latn"} translate="no">
         {showLabel && <span className="kicker">{TR_LABEL[tr]}</span>}
         <p className={tr === "am" ? "geez" : "sera"}>{text ? tr === "am" ? text : <SeraText text={text} /> : <span className="gap-note">—</span>}</p>
       </div>
     );
   }
   return (
-    <div className="tr en">
+    <div className="tr en" lang="en" translate="no">
       {showLabel && <span className="kicker">{TR_LABEL[tr]}</span>}
       <div className={block.rows.some((row) => row[4]?.poem) && tr === "web" ? "poem" : undefined}>
         {block.rows.map((row, i) => {
@@ -328,7 +329,7 @@ function Translation({
               {encoded ? <Marked text={encoded} strongs={data.strongs && tr === "kjv"} redLetter={data.redLetter} /> : <span className="gap-note">—</span>}
               {tr === "kjv" && row[4]?.fn?.length ? (
                 <details className="fn">
-                  <summary>ማስታወሻ</summary>
+                  <summary>ማስታወሻ · Note</summary>
                   {row[4].fn.map((note) => (
                     <p key={note}>{note}</p>
                   ))}
