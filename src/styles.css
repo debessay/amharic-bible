@@ -409,8 +409,21 @@ a { color: var(--accent); }
 .dot { width: 1.8rem; height: 1.8rem; border-radius: 999px; border: 2px solid transparent; }
 .dot.on { border-color: var(--ink); }
 .actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
-.actions button { white-space: normal; line-height: 1.25; padding: 0.55rem 0.35rem; font-size: 0.82rem; }
+.actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  white-space: nowrap;
+  line-height: 1.15;
+  padding: 0.5rem 0.2rem;
+  min-width: 0;
+}
+.actions button .geez { font-size: 0.78rem; font-weight: 700; }
+.actions button small { font-size: 0.62rem; letter-spacing: 0.04em; color: var(--muted); }
 .actions button.on { background: var(--ink); color: var(--bg); }
+.actions button.on small { color: inherit; opacity: 0.82; }
 .sheet textarea { margin-top: 0.8rem; min-height: 6rem; resize: vertical; }
 .about p { line-height: 1.55; }
 .credit { font-family: var(--serif); }

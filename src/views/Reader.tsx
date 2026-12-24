@@ -329,7 +329,7 @@ function Translation({
               {encoded ? <Marked text={encoded} strongs={data.strongs && tr === "kjv"} redLetter={data.redLetter} /> : <span className="gap-note">—</span>}
               {tr === "kjv" && row[4]?.fn?.length ? (
                 <details className="fn">
-                  <summary>ማስታወሻ</summary>
+                  <summary>ማስታወሻ · Note</summary>
                   {row[4].fn.map((note) => (
                     <p key={note}>{note}</p>
                   ))}

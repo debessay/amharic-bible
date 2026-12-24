@@ -190,17 +190,27 @@ export function VerseSheet({
           ))}
         </div>
         <div className="actions">
-          <button type="button" className={bookmarked ? "on" : ""} onClick={() => toggleBookmark(patch, book.id, chapter, block.start, bookmarked)}>
-            እልባት
+          <button
+            type="button"
+            className={bookmarked ? "on" : ""}
+            onClick={() => toggleBookmark(patch, book.id, chapter, block.start, bookmarked)}
+            aria-label="እልባት · Bookmark"
+            title="እልባት · Bookmark"
+          >
+            <span className="geez">እልባት</span>
+            <small>Bookmark</small>
           </button>
-          <button type="button" onClick={() => setWriting(true)}>
-            ማስታወሻ
+          <button type="button" onClick={() => setWriting(true)} aria-label="ማስታወሻ · Note" title="ማስታወሻ · Note">
+            <span className="geez">ማስታወሻ</span>
+            <small>Note</small>
           </button>
           <button type="button" onClick={() => void copy()} aria-label="ቅዳ · Copy" title="ቅዳ · Copy">
-            ቅዳ · Copy
+            <span className="geez">ቅዳ</span>
+            <small>Copy</small>
           </button>
-          <button type="button" onClick={() => void share()}>
-            አጋራ
+          <button type="button" onClick={() => void share()} aria-label="አጋራ · Share" title="አጋራ · Share">
+            <span className="geez">አጋራ</span>
+            <small>Share</small>
           </button>
         </div>
         {writing && (
@@ -212,8 +222,8 @@ export function VerseSheet({
               setNote(e.target.value);
             }}
             rows={4}
-            placeholder="የግል ማስታወሻ"
-            aria-label="Verse note"
+            placeholder="የግል ማስታወሻ · Note"
+            aria-label="ማስታወሻ · Note"
           />
         )}
       </div>
