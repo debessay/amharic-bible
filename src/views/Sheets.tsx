@@ -167,7 +167,7 @@ export function VerseSheet({
 
   return (
     <Scrim onClose={onClose}>
-      <div className="sheet" role="dialog" aria-label="Verse actions">
+      <div className="sheet" role="dialog" aria-label="Verse actions" translate="no">
         <div className="grab" />
         <p className="sheet-ref">
           <strong className="geez">

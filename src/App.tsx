@@ -129,7 +129,7 @@ export default function App() {
     route.name === "read" || route.name === "chapters" ? bookById(route.book) : undefined;
 
   return (
-    <div className="app" style={{ ["--fs" as string]: `${data.fontSize}px`, ["--lh" as string]: String(data.lineHeight) }}>
+    <div className="app notranslate" translate="no" style={{ ["--fs" as string]: `${data.fontSize}px`, ["--lh" as string]: String(data.lineHeight) }}>
       <header className="top">
         <div className="top-row">
           {route.name === "chapters" ? (

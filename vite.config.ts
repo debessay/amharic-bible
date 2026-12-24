@@ -40,6 +40,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cacheId: "metshaf-notranslate",
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,ttf,txt,json,dat,ico}"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: "index.html",

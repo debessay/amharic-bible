@@ -152,7 +152,7 @@ export function SearchView({
           const label = rangeAt(loc.book.id, loc.ch, loc.vs);
           const ref = citationRef(loc.ch, loc.vs, hit.trs, label ? { rg: labelPair(label) } : undefined);
           return (
-            <li key={hit.index} className="hit-row">
+            <li key={hit.index} className="hit-row" translate="no">
               <button type="button" className="hit-open" onClick={() => go({ name: "read", book: loc.book.id, ch: loc.ch, v: loc.vs })}>
                 <strong className="geez">
                   {loc.book.am} {ref}
@@ -161,7 +161,12 @@ export function SearchView({
                   {loc.book.en} {ref}
                 </small>
                 {(snippets[hit.index] ?? []).map((snip) => (
-                  <p key={snip.tr} className={snip.tr === "am" ? "geez" : snip.tr === "sera" ? "sera" : ""}>
+                  <p
+                    key={snip.tr}
+                    className={snip.tr === "am" ? "geez" : snip.tr === "sera" ? "sera" : ""}
+                    lang={snip.tr === "am" ? "am" : snip.tr === "sera" ? "am-Latn" : "en"}
+                    translate="no"
+                  >
                     <em>{TR_LABEL[snip.tr]}</em> {snip.before}
                     <mark>{snip.match}</mark>
                     {snip.after}
