@@ -361,15 +361,6 @@ a.continue { text-decoration: none; color: inherit; }
 .gap-note { color: var(--muted); }
 .it { font-style: italic; }
 .wj { color: var(--red); }
-.sn {
-  font-family: var(--sans);
-  font-size: 0.62em;
-  font-weight: 700;
-  color: var(--accent-2);
-  margin-left: 0.08em;
-  line-height: 0;
-  font-variant-numeric: tabular-nums;
-}
 .vhead { display: block; margin: 0.45rem 0; color: var(--muted); font-family: var(--serif); font-style: italic; }
 .vhead.s, .vhead.b {
   font-family: var(--sans);

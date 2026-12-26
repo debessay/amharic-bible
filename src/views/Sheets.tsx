@@ -46,10 +46,6 @@ export function SettingsSheet({
           ))}
         </div>
         <label className="check">
-          <input type="checkbox" checked={data.strongs} onChange={(e) => patch((d) => ({ ...d, strongs: e.target.checked }))} />
-          <span>KJV Strong’s numbers</span>
-        </label>
-        <label className="check">
           <input type="checkbox" checked={data.redLetter} onChange={(e) => patch((d) => ({ ...d, redLetter: e.target.checked }))} />
           <span>Red-letter words of Jesus</span>
         </label>

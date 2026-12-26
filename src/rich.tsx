@@ -13,11 +13,9 @@ const A_OFF = "\uE009";
 
 export function Marked({
   text,
-  strongs,
   redLetter,
 }: {
   text: string;
-  strongs: boolean;
   redLetter: boolean;
 }) {
   const nodes: ReactNode[] = [];
@@ -109,14 +107,7 @@ export function Marked({
     if (ch === "{") {
       const m = /^\{([HG]\d+)\}/.exec(text.slice(i));
       if (m) {
-        flush();
-        if (strongs) {
-          nodes.push(
-            <sup key={key++} className="sn">
-              {m[1]}
-            </sup>,
-          );
-        }
+        // Skip leftover Strong's codes from an older cached KJV payload.
         i += m[0].length;
         continue;
       }

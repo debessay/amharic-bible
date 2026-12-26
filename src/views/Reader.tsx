@@ -326,7 +326,7 @@ function Translation({
           return (
             <p key={i} className={para ? "para" : undefined}>
               {(range || block.rows.length > 1) && <sup className="mini">{block.start + i}</sup>}
-              {encoded ? <Marked text={encoded} strongs={data.strongs && tr === "kjv"} redLetter={data.redLetter} /> : <span className="gap-note">—</span>}
+              {encoded ? <Marked text={encoded} redLetter={data.redLetter} /> : <span className="gap-note">—</span>}
               {tr === "kjv" && row[4]?.fn?.length ? (
                 <details className="fn">
                   <summary>ማስታወሻ · Note</summary>

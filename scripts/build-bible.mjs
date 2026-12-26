@@ -252,7 +252,6 @@ function parseMarked(line, state, dialect) {
   let head = state.head;
   let headBuf = state.headBuf || "";
   let poem = !!state.poem;
-  const pending = [];
   let unknown = null;
 
   function addText(t) {
@@ -265,26 +264,12 @@ function parseMarked(line, state, dialect) {
       headBuf += t;
       return;
     }
-    const pre = pending.splice(0, pending.length);
     const last = runs[runs.length - 1];
-    if (last && !last.br && !last.head && !last.s && !pre.length && last.i === iOn && last.r === rOn && last.a === aside) {
+    if (last && !last.br && !last.head && last.i === iOn && last.r === rOn && last.a === aside) {
       last.t += t;
       return;
     }
-    const run = { t, i: iOn, r: rOn, a: aside };
-    if (pre.length) run.pre = pre;
-    runs.push(run);
-  }
-
-  function addStrong(code, before) {
-    if (inFn || head) return;
-    if (before || !runs.length || runs[runs.length - 1].br || runs[runs.length - 1].head) {
-      pending.push(code);
-      return;
-    }
-    const last = runs[runs.length - 1];
-    last.s = last.s || [];
-    last.s.push(code);
+    runs.push({ t, i: iOn, r: rOn, a: aside });
   }
 
   function closeHead() {
@@ -378,12 +363,9 @@ function parseMarked(line, state, dialect) {
       aside = false;
       continue;
     }
-    const strong = tag.match(/^W([HG])(\d+)(x)?$/);
-    if (strong) {
-      const code = (strong[1] === "H" ? "H" : "G") + strong[2];
-      addStrong(code, !!strong[3]);
-      continue;
-    }
+    // KJV source lines carry Strong's tags such as <WH7225> and <WG1161x>.
+    // Drop them so the reading text, search index, and copy output stay plain.
+    if (/^W[HG]\d+x?$/.test(tag)) continue;
     unknown = tag;
     break;
   }
@@ -397,8 +379,6 @@ function parseMarked(line, state, dialect) {
     // Heading left open: keep it on this verse rather than dropping the words.
     closeHead();
   }
-  if (pending.length) runs.push({ t: "", pre: pending.splice(0), i: iOn, r: rOn, a: aside });
-
   let paraAfter = false;
   while (runs.length) {
     const last = runs[runs.length - 1];
@@ -407,7 +387,7 @@ function parseMarked(line, state, dialect) {
       runs.pop();
       continue;
     }
-    if (!last.head && !last.pre && !last.s && !(last.t || "").trim()) {
+    if (!last.head && !(last.t || "").trim()) {
       runs.pop();
       continue;
     }
@@ -462,9 +442,7 @@ function serialize(runs) {
       continue;
     }
     set(!!run.i, !!run.r, !!run.a);
-    if (run.pre) for (const code of run.pre) out += `{${code}}`;
     out += run.t || "";
-    if (run.s) for (const code of run.s) out += `{${code}}`;
   }
   set(false, false, false);
   return out;
@@ -604,6 +582,9 @@ function build() {
       search.sera.push(row.sera.replace(/«|»/g, "").replace(/\s+/g, " ").trim());
       search.kjv.push(searchPlain(row.kjv));
       search.web.push(searchPlain(row.web));
+      if (/\{[HG]\d+\}/.test(row.kjv) || /\{[HG]\d+\}/.test(search.kjv[search.kjv.length - 1])) {
+        fail(`${book.meta.id} ${row.ch}:${row.vs} KJV still has Strong's numbers`);
+      }
     }
   }
   if (stray.length) fail(`Stray markup:\n${stray.join("\n")}`);
@@ -685,7 +666,8 @@ function build() {
   assert(!gen11.am.includes("ዘፍ"), "Gen 1:1 still has a prefix");
   assert(gen11.sera === "bemejemeriya IgziabhEr semaynna mdrn feTere::", `Gen 1:1 SERA ${JSON.stringify(gen11.sera)}`);
   assert(plainEncoded(gen11.kjv) === "In the beginning God created the heaven and the earth.", `Gen 1:1 KJV ${JSON.stringify(plainEncoded(gen11.kjv))}`);
-  assert(gen11.kjv.includes("{H7225}") && gen11.kjv.includes("{H430}"), "Gen 1:1 missing Strong's");
+  assert(gen11.kjv === "In the beginning God created the heaven and the earth.", `Gen 1:1 KJV encoded ${JSON.stringify(gen11.kjv)}`);
+  assert(!/\{[HG]\d+\}/.test(gen11.kjv), "Gen 1:1 still has Strong's numbers");
   assert(plainEncoded(gen11.web) === "In the beginning God created the heavens and the earth.", `Gen 1:1 WEB ${JSON.stringify(plainEncoded(gen11.web))}`);
   assert(!gen11.web.includes("<"), "Gen 1:1 WEB tag");
 
