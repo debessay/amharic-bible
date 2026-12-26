@@ -4,6 +4,10 @@ Offline Amharic Bible for phone and desktop. Open it here:
 
 **https://debessay.github.io/amharic-bible/**
 
+The companion book **አዲስ ልደት / Adis Ldet** by Bishop Teklemariam Gezahegn is here:
+
+**https://debessay.github.io/amharic-bible/adis-ldet/**
+
 It reads four public-domain texts side by side:
 
 - Amharic Bible (1954 E.C.)

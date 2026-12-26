@@ -70,6 +70,9 @@ export function AboutSheet({ install, onInstall, onClose }: { install: { prompt:
         <h2 className="geez">መጽሐፍ</h2>
         <p className="credit">Amharic Bible (1954 E.C.) • SERA edition by Aklilu Debessay • KJV • World English Bible (Public Domain) • Geez Gofa C font by Gofa Studio.</p>
         <p>
+          <a href={`${import.meta.env.BASE_URL}adis-ldet/`}>አዲስ ልደት · Adis Ldet</a>
+        </p>
+        <p>
           አራቱም ትርጉሞች በመሣሪያው ላይ ይቀመጣሉ። ከበይነመረብ ውጭ ማንበብ፣ መፈለግ፣ እልባትና ማስታወሻ ይቻላል። ማስታወሻዎች ከዚህ መሣሪያ አይወጡም።
         </p>
         <p>The 1954 Amharic text, Basic SERA transliteration, King James Version, and World English Bible stay on this device after the app is installed. Bookmarks, highlights, and notes are stored only in this browser.</p>
