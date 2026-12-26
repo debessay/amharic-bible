@@ -45,7 +45,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        cacheId: "metshaf-adis-ldet",
+        cacheId: "metshaf-kjv-plain",
         globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2,ttf,txt,json,dat,ico}"],
         globIgnores: ["**/*.pdf"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,

@@ -19,7 +19,6 @@ export type Persisted = {
   theme: ThemeName;
   fontSize: number;
   lineHeight: number;
-  strongs: boolean;
   redLetter: boolean;
   tr: TrFlags;
   seraCase: boolean;
@@ -46,7 +45,6 @@ function fresh(): Persisted {
     theme: dark ? "dark" : "light",
     fontSize: 19,
     lineHeight: 1.72,
-    strongs: false,
     redLetter: true,
     tr: { am: true, sera: false, kjv: false, web: false },
     seraCase: false,
