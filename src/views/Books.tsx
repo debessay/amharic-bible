@@ -20,6 +20,11 @@ export function Books({ data, go, onAbout }: { data: Persisted; go: (r: Route) =
 
   return (
     <div className="page">
+      <a className="continue extra-book" href={`${import.meta.env.BASE_URL}adis-ldet/`}>
+        <span>መጽሐፍ · Book</span>
+        <strong className="geez">አዲስ ልደት</strong>
+        <small>Adis Ldet · Bishop Teklemariam Gezahegn</small>
+      </a>
       {last && data.last && (
         <button className="continue" type="button" onClick={() => go({ name: "read", book: last.id, ch: data.last!.ch, v: data.last!.v })}>
           <span>ከቆምክበት</span>

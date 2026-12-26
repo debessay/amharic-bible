@@ -52,6 +52,8 @@ const THEME_COLOR: Record<Persisted["theme"], string> = {
   dark: "#12110e",
 };
 
+const ADIS_LDET_HREF = `${import.meta.env.BASE_URL}adis-ldet/`;
+
 export default function App() {
   const [data, setData] = useState(loadState);
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? openingRoute(loadState().last));
@@ -173,6 +175,10 @@ export default function App() {
               </>
             )}
           </div>
+          <a className="book-link" href={ADIS_LDET_HREF} aria-label="አዲስ ልደት · Book" title="አዲስ ልደት · Book">
+            <span className="geez">አዲስ ልደት</span>
+            <small>Book</small>
+          </a>
           <button className="icon-btn aa" type="button" onClick={() => setSettings(true)} aria-label="Reading settings">
             Aa
           </button>

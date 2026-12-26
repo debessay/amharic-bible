@@ -1,6 +1,10 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+
+const root = dirname(fileURLToPath(import.meta.url));
 
 /** GitHub Pages project sites live at /<repo>/. Set VITE_BASE_PATH in CI; `./` stays portable. */
 function pagesBase(): string {
@@ -18,7 +22,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icons/*.png", "fonts/OFL.txt", "favicon.svg"],
+      injectRegister: false,
+      includeAssets: ["icons/*.png", "fonts/OFL.txt", "favicon.svg", "adis-ldet/cover.jpg"],
       manifest: {
         id: base,
         name: "መጽሐፍ — Amharic Bible",
@@ -40,11 +45,21 @@ export default defineConfig({
         ],
       },
       workbox: {
-        cacheId: "metshaf-notranslate",
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2,ttf,txt,json,dat,ico}"],
+        cacheId: "metshaf-adis-ldet",
+        globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2,ttf,txt,json,dat,ico}"],
+        globIgnores: ["**/*.pdf"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: "index.html",
+        navigateFallbackDenylist: [/\/adis-ldet/, /\.pdf(?:$|\?)/i],
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(root, "index.html"),
+        adisLdet: resolve(root, "adis-ldet/index.html"),
+      },
+    },
+  },
 });

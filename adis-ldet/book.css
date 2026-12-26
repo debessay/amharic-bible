@@ -1,0 +1,265 @@
+@font-face {
+  font-family: "Geez Gofa C";
+  src:
+    url("../src/assets/fonts/GeezGofaC-Regular.woff2") format("woff2"),
+    url("../src/assets/fonts/GeezGofaC-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geez Gofa C";
+  src:
+    url("../src/assets/fonts/GeezGofaC-Bold.woff2") format("woff2"),
+    url("../src/assets/fonts/GeezGofaC-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f3efe6;
+  --bg-elev: #faf7f1;
+  --ink: #1c1712;
+  --muted: #6f6256;
+  --line: #e4d9c8;
+  --accent: #8e3b2f;
+  --chip: #efe6d6;
+  --shadow: 0 18px 50px rgba(48, 28, 12, 0.16);
+  --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif, "Geez Gofa C";
+  --geez: "Geez Gofa C", "Noto Sans Ethiopic", "Noto Serif Ethiopic", Nyala, Kefa, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background:
+    radial-gradient(900px 420px at 0% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.geez { font-family: var(--geez); }
+
+.page {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(0.7rem + var(--safe-t)) 1rem calc(1.2rem + var(--safe-b));
+  max-width: 68rem;
+  margin: 0 auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.6rem;
+  min-height: 2.7rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--chip);
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.back .geez { font-size: 0.78rem; font-weight: 700; }
+.back small { color: var(--muted); font-size: 0.62rem; letter-spacing: 0.04em; }
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand strong { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.brand span { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; }
+
+.hero {
+  display: grid;
+  gap: 1.1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+.cover {
+  width: min(100%, 11.5rem);
+  height: auto;
+  margin: 1rem auto 0;
+  display: block;
+  border-radius: 0.4rem;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(48, 28, 12, 0.14);
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.55rem;
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  line-height: 1.25;
+  font-weight: 700;
+}
+h1 .en {
+  font-family: var(--sans);
+  font-weight: 650;
+}
+.subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+.author {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0.85rem 0 0;
+}
+.author .geez { font-size: 1.15rem; font-weight: 700; }
+.author span:last-child { color: var(--muted); }
+.lede {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
+}
+.btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.15rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.btn .geez { font-size: 1.05rem; font-weight: 700; }
+.btn small { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.04em; }
+.btn.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.btn.primary small { color: inherit; opacity: 0.82; }
+
+.hint {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.copy-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.copy-fallback[hidden] { display: none; }
+.copy-fallback input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  font-size: 16px;
+}
+.desktop-reader { display: none; }
+
+.reader {
+  margin-top: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  overflow: hidden;
+  background: #fff;
+  min-height: 70vh;
+}
+.reader-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.7rem 1rem;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--line);
+}
+.reader-bar .geez { font-weight: 700; }
+.reader-bar small { color: var(--muted); }
+.pdf-frame {
+  display: block;
+  width: 100%;
+  height: min(78vh, 920px);
+  border: 0;
+  background: #525659;
+}
+
+footer {
+  margin-top: 1.2rem;
+  text-align: center;
+}
+footer a {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--ink);
+}
+footer small { color: var(--muted); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.4rem + var(--safe-b));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  z-index: 40;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 800px) {
+  .hero {
+    grid-template-columns: 16.5rem 1fr;
+    align-items: start;
+    padding: 1.3rem;
+  }
+  .cover { width: 16.5rem; margin: 0; order: -1; }
+  .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mobile-hint { display: none; }
+  .desktop-reader { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
