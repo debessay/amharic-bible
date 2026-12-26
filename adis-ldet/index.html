@@ -32,24 +32,16 @@
 
       <main>
         <section class="hero">
-          <img
-            class="cover"
-            src="./cover.jpg"
-            width="432"
-            height="648"
-            alt="አዲስ ልደት የመጀመሪያ ገጽ · Adis Ldet title page"
-          />
           <div class="intro">
             <p class="kicker">መጽሐፍ · Book</p>
-            <h1 class="geez">አዲስ ልደት — Adis Ldet</h1>
+            <h1>
+              <span class="geez">አዲስ ልደት</span>
+              <span class="en">— Adis Ldet</span>
+            </h1>
             <p class="subtitle geez">እድን ዘንድ ምን ማድረግ ይገባኛል?</p>
             <p class="author">
               <span class="geez">ቢሾፕ ተክለማርያም ገዛኸኝ</span>
               <span>Bishop Teklemariam Gezahegn</span>
-            </p>
-            <p class="lede">
-              ይህን መጽሐፍ በስልክዎ ወይም በኮምፒውተርዎ ላይ ይክፈቱ፣ ያውርዱ፣ ወይም አገናኙን ያጋሩ።
-              Open, download, or share this Amharic book. No Google Drive permission is needed.
             </p>
             <div class="actions">
               <a class="btn primary" id="open-pdf" href="./Adis_Ldet_revised_v4.pdf" target="_blank" rel="noopener">
@@ -69,7 +61,22 @@
               በስልክ ላይ ሙሉ መጽሐፉን ለማንበብ <strong>ክፈት / Open PDF</strong> ይጫኑ።
               On phones, Open PDF uses the device reader so every page is available.
             </p>
+            <p class="lede">
+              ይህን መጽሐፍ በስልክዎ ወይም በኮምፒውተርዎ ላይ ይክፈቱ፣ ያውርዱ፣ ወይም አገናኙን ያጋሩ።
+              Open, download, or share this Amharic book. No Google Drive permission is needed.
+            </p>
+            <label class="copy-fallback" id="copy-fallback" hidden>
+              <span>አገናኝ · Link</span>
+              <input id="copy-url" type="text" readonly />
+            </label>
           </div>
+          <img
+            class="cover"
+            src="./cover.jpg"
+            width="432"
+            height="648"
+            alt="አዲስ ልደት የመጀመሪያ ገጽ · Adis Ldet title page"
+          />
         </section>
 
         <section class="reader desktop-reader" aria-label="PDF reader">

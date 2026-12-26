@@ -50,7 +50,7 @@ export default defineConfig({
         globIgnores: ["**/*.pdf"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: "index.html",
-        navigateFallbackDenylist: [/\/adis-ldet(?:\/|$)/, /\.pdf(?:$|\?)/i],
+        navigateFallbackDenylist: [/\/adis-ldet/, /\.pdf(?:$|\?)/i],
       },
     }),
   ],

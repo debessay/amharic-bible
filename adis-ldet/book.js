@@ -51,7 +51,15 @@ async function sharePage() {
     await navigator.clipboard.writeText(url);
     showToast("አገናኙ ተቀድቷል · Link copied");
   } catch {
-    window.prompt("Copy this link", url);
+    const fallback = document.getElementById("copy-fallback");
+    const input = document.getElementById("copy-url");
+    if (fallback && input) {
+      fallback.hidden = false;
+      input.value = url;
+      input.focus();
+      input.select();
+    }
+    showToast("አገናኙን ይቅዱ · Copy the link");
   }
 }
 
